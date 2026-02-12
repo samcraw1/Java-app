@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.grievancetracker'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+    // Fallback: use local libs/ directory if Maven Central is unavailable
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+dependencies {
+    // Gson: Google's JSON library for file I/O (Phase 3)
+    // Try Maven Central first, fall back to local JAR
+    implementation 'com.google.code.gson:gson:2.10.1'
+    // SQLite JDBC driver for database operations (Phase 4)
+    implementation 'org.xerial:sqlite-jdbc:3.44.1.0'
+}
+
+application {
+    mainClass = 'com.grievancetracker.App'
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'com.grievancetracker.App'
+    }
+    // Create a fat JAR with all dependencies bundled
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
